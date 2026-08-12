@@ -81,7 +81,7 @@ def main(name="dwtdctsvd", folder="data/samples"):
         d = df[df.serangan == atk].sort_values("kekuatan")
         style = "--" if atk in GEOMETRIC else "-"
         ax.plot(d.kekuatan, d.akurasi_bit*100, style, marker="o",
-                color=cmap(i % 10), label=atk)
+        color=cmap(i % 10), label=atk, alpha=0.75, linewidth=2)
     ax.axhline(50, ls=":", color="black", lw=0.8)
     ax.text(0.01, 51, "tebakan acak (50%)", fontsize=8)
     ax.set_xlabel("Kekuatan Serangan (relatif, 0–1)")
