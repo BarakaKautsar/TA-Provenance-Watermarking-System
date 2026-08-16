@@ -21,6 +21,8 @@ STEGA_SIZE = 400
 STEGA_CKPT = "/content/StegaStamp-pytorch/asset/best.pth"
 STEGA_REPO = "/content/StegaStamp-pytorch"
 
+PIXELSEAL_REPO = "/content/videoseal"
+
 
 def build_config(name):
     if name == "dwtdctsvd":
@@ -34,10 +36,10 @@ def build_config(name):
         return make, STEGA_SIZE, "StegaStamp (jsrdcht)"
     if name == "pixelseal":
         sub = PixelSealSubstrate(n_bits=PAYLOAD, repo_path=PIXELSEAL_REPO)
-    def make(n, _sub=sub):
-        _sub.n_bits = n
-        return _sub
-    return make, STEGA_SIZE, "PixelSeal" 
+        def make(n, _sub=sub):
+            _sub.n_bits = n
+            return _sub
+        return make, STEGA_SIZE, "PixelSeal" 
     raise SystemExit(f"substrat tak dikenal: {name}")
 
 

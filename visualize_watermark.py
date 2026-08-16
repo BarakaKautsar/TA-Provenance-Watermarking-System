@@ -9,12 +9,15 @@ from PIL import Image, ImageOps
 
 from provwm.adapters.dwtdctsvd import DWTDCTSVD
 from provwm.adapters.stegastamp import StegaStampSubstrate
+from provwm.adapters.pixelseal import PixelSealSubstrate
+
 from harness.metrics import psnr, ssim
 
 PAYLOAD_FLOOR = 94
 STEGA_SIZE = 400
 STEGA_CKPT = "/content/StegaStamp-pytorch/asset/best.pth"
 STEGA_REPO = "/content/StegaStamp-pytorch"
+PIXELSEAL_REPO = "/content/videoseal"
 
 
 def build(name, n_bits):
@@ -24,6 +27,13 @@ def build(name, n_bits):
         sub = StegaStampSubstrate(ckpt_path=STEGA_CKPT, n_bits=n_bits,
                                   repo_path=STEGA_REPO)
         return sub, STEGA_SIZE, "StegaStamp (jsrdcht)"
+    if name == "stegastamp":
+        sub = StegaStampSubstrate(ckpt_path=STEGA_CKPT, n_bits=n_bits,
+                                  repo_path=STEGA_REPO)
+        return sub, STEGA_SIZE, "StegaStamp (jsrdcht)"
+    if name == "pixelseal":
+        sub = PixelSealSubstrate(n_bits=n_bits, repo_path=PIXELSEAL_REPO)
+        return sub, STEGA_SIZE, "PixelSeal"
     raise SystemExit(f"substrat tak dikenal: {name}")
 
 
