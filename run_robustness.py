@@ -10,6 +10,7 @@ from PIL import Image, ImageOps
 
 from provwm.adapters.dwtdctsvd import DWTDCTSVD
 from provwm.adapters.stegastamp import StegaStampSubstrate
+from provwm.adapters.pixelseal import PixelSealSubstrate
 from harness.sweep import run_sweep
 from harness.attacks.distortion import STRENGTH_RANGES, GEOMETRIC, make_attack
 
@@ -31,6 +32,12 @@ def build_config(name):
             _sub.n_bits = n
             return _sub
         return make, STEGA_SIZE, "StegaStamp (jsrdcht)"
+    if name == "pixelseal":
+        sub = PixelSealSubstrate(n_bits=PAYLOAD, repo_path=PIXELSEAL_REPO)
+    def make(n, _sub=sub):
+        _sub.n_bits = n
+        return _sub
+    return make, STEGA_SIZE, "PixelSeal" 
     raise SystemExit(f"substrat tak dikenal: {name}")
 
 
