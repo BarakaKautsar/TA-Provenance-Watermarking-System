@@ -5,11 +5,23 @@ import sys
 import numpy as np
 from PIL import Image
 import torch
+import contextlib
 
 from .base import Substrate
 
 # reference: https://github.com/facebookresearch/videoseal 
 
+@contextlib.contextmanager
+def _pushd(path: str | None):
+    if path is None:
+        yield
+        return
+    prev = os.getcwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(prev)
 
 class PixelSealSubstrate(Substrate):
 
@@ -36,6 +48,7 @@ class PixelSealSubstrate(Substrate):
         )
 
         if ckpt_path is not None:
+            ckpt_path = os.path.abspath(ckpt_path)   # resolve before any chdir
             if not os.path.isfile(ckpt_path):
                 raise FileNotFoundError(f"ckpt_path does not exist: {ckpt_path}")
             size = os.path.getsize(ckpt_path)
@@ -44,16 +57,17 @@ class PixelSealSubstrate(Substrate):
                     f"{ckpt_path} is only {size} bytes -- likely a truncated "
                     f"download or an unfetched pointer, not a real checkpoint."
                 )
-            os.makedirs("ckpts", exist_ok=True)
-            cached = os.path.join("ckpts", f"{card}_checkpoint.pth")
-            if not os.path.exists(cached):
-                try:
-                    os.symlink(os.path.abspath(ckpt_path), cached)
-                except OSError:
-                    shutil.copyfile(ckpt_path, cached)
-
-
-        self.model = videoseal.load(card).to(self.device).eval()
+            
+        with _pushd(repo_path):
+            if ckpt_path is not None:
+                os.makedirs("ckpts", exist_ok=True)
+                cached = os.path.join("ckpts", f"{card}_checkpoint.pth")
+                if not os.path.exists(cached):
+                    try:
+                        os.symlink(ckpt_path, cached)
+                    except OSError:
+                        shutil.copyfile(ckpt_path, cached)
+            self.model = videoseal.load(card).to(self.device).eval()
 
     def encode(self, image: np.ndarray, bits: np.ndarray) -> np.ndarray:
         bits = np.asarray(bits, dtype=np.uint8).ravel()
