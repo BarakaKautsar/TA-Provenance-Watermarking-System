@@ -9,4 +9,4 @@ opencv-python
 pandas
 tqdm
 matplotlib
-datasets
+datasets<4.0
