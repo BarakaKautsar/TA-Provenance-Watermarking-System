@@ -26,11 +26,10 @@ PIXELSEAL_REPO = "/content/videoseal"
 
 def build_config(name):
     if name == "dwtdctsvd":
-        # locked to 400 for the head-to-head: identical covers across all substrates
         return (lambda n: DWTDCTSVD(n_bits=n)), SQUARE_SIZE, "DWT-DCT-SVD"
     if name == "stegastamp":
         sub = StegaStampSubstrate(ckpt_path=STEGA_CKPT, n_bits=PAYLOAD,
-                                  repo_path=STEGA_REPO)  # device auto: GPU on Colab
+                                  repo_path=STEGA_REPO)
         def make(n, _sub=sub):
             _sub.n_bits = n
             return _sub

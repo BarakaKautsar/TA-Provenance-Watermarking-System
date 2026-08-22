@@ -28,8 +28,7 @@ def main(folder="data/samples"):
     records = run_sweep(lambda n: DWTDCTSVD(n_bits=n), images, PAYLOAD_SIZES)
     df = pd.DataFrame(records)
     df.to_csv("results/capacity_sweep.csv", index=False)
-
-    # aggregate: mean across images per payload size
+    
     agg = df.groupby("payload_bits").agg(
         akurasi_bit=("bit_accuracy", "mean"),
         psnr=("psnr", "mean"),
@@ -37,7 +36,6 @@ def main(folder="data/samples"):
         n_gambar=("image", "count"),
     ).reset_index()
 
-    # ---- Indonesian summary table ----
     print("\n=== Ringkasan Sweep Kapasitas (DWT-DCT-SVD, tanpa serangan) ===")
     print(f"{'Ukuran Payload (bit)':>20} | {'Akurasi Bit (%)':>16} | "
           f"{'PSNR (dB)':>10} | {'SSIM':>6} | {'Jumlah Gambar':>12}")
@@ -49,7 +47,6 @@ def main(folder="data/samples"):
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 8), sharex=True)
 
-    #imperceptibility (PSNR left, SSIM right)
     ax1.plot(agg.payload_bits, agg.psnr, "o-", color="tab:blue", label="PSNR")
     ax1.set_ylabel("PSNR (dB)", color="tab:blue")
     ax1.tick_params(axis="y", labelcolor="tab:blue")
@@ -60,7 +57,6 @@ def main(folder="data/samples"):
     ax1.set_title("Kapasitas vs Imperceptibility — DWT-DCT-SVD")
     ax1.grid(True, alpha=0.3)
 
-    # bit accuracy
     ax2.plot(agg.payload_bits, agg.akurasi_bit*100, "^-", color="tab:red")
     ax2.set_ylabel("Akurasi Bit (%)")
     ax2.set_xlabel("Ukuran Payload (bit)")

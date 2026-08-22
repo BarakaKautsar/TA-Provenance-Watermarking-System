@@ -45,7 +45,6 @@ def main(path, strength=0.8, size=None):
 
 if __name__ == "__main__":
     # usage: python visualize_distortions.py <path> [strength] [size]
-    #   size (optional): square canvas to fit before attacking, e.g. 400 for StegaStamp
     path = sys.argv[1]
     s = float(sys.argv[2]) if len(sys.argv) > 2 else 0.8
     sz = int(sys.argv[3]) if len(sys.argv) > 3 else None
