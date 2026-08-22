@@ -40,20 +40,23 @@ def main(path):
     n = len(results)
     fig, axes = plt.subplots(2, n + 1, figsize=(4 * (n + 1), 8.6))
 
-    # top-left: original; top row rest: watermarked (should look identical to eye)
     axes[0, 0].imshow(img)
     axes[0, 0].set_title("Gambar Asli", fontsize=11)
     for ax, (label, wm, _, p, s, _) in zip(axes[0, 1:], results):
         ax.imshow(wm)
         ax.set_title(f"{label}\nPSNR {p:.1f} dB · SSIM {s:.3f}", fontsize=10)
 
-    # bottom-left: label cell (no image); bottom row rest: residuals, per-panel norm
+   # shared color scale
+    all_resid = np.concatenate([r[2].ravel() for r in results])
+    vmax = float(np.percentile(all_resid, 99))   # robust cap; see note below
+
     axes[1, 0].text(0.5, 0.5, "Peta\nResidual", ha="center", va="center",
                     fontsize=12, transform=axes[1, 0].transAxes)
     for ax, (label, _, resid, _, _, mx) in zip(axes[1, 1:], results):
-        im = ax.imshow(resid, cmap="inferno")
+        im = ax.imshow(resid, cmap="inferno", vmin=0, vmax=vmax)
         ax.set_title(f"maks Δ = {mx:.0f}", fontsize=10)
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    fig.colorbar(im, ax=axes[1, 1:].tolist(), fraction=0.046, pad=0.04,
+                 label="Selisih intensitas (skala bersama)")
 
     for ax in axes.ravel():
         ax.axis("off")
