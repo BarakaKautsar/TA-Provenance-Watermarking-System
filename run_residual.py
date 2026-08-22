@@ -27,7 +27,6 @@ def build_all():
         ("PixelSeal",   PixelSealSubstrate(n_bits=PAYLOAD, repo_path=PIXELSEAL_REPO)),
     ]
 
-
 def main(path):
     img = np.array(ImageOps.fit(Image.open(path).convert("RGB"), (SIZE, SIZE)))
     bits = np.random.default_rng(0).integers(0, 2, PAYLOAD).astype(np.uint8)
@@ -36,27 +35,32 @@ def main(path):
     for label, sub in build_all():
         wm = sub.encode(img, bits)
         resid = np.abs(wm.astype(float) - img.astype(float)).mean(axis=2)
-        results.append((label, resid, psnr(img, wm), ssim(img, wm), float(resid.max())))
+        results.append((label, wm, resid, psnr(img, wm), ssim(img, wm), float(resid.max())))
 
     n = len(results)
-    fig, axes = plt.subplots(1, n + 1, figsize=(4 * (n + 1), 4.4))
-    axes[0].imshow(img)
-    axes[0].set_title("Gambar Asli", fontsize=11)
-    axes[0].axis("off")
+    fig, axes = plt.subplots(2, n + 1, figsize=(4 * (n + 1), 8.6))
 
-    for ax, (label, resid, p, s, mx) in zip(axes[1:], results):
-        # per-panel normalization: each residual scaled to its OWN range so the
-        # spatial pattern is visible even for PixelSeal's near-invisible mark.
-        # Magnitude is NOT comparable by color across panels -- compare the numbers.
+    # top-left: original; top row rest: watermarked (should look identical to eye)
+    axes[0, 0].imshow(img)
+    axes[0, 0].set_title("Gambar Asli", fontsize=11)
+    for ax, (label, wm, _, p, s, _) in zip(axes[0, 1:], results):
+        ax.imshow(wm)
+        ax.set_title(f"{label}\nPSNR {p:.1f} dB · SSIM {s:.3f}", fontsize=10)
+
+    # bottom-left: label cell (no image); bottom row rest: residuals, per-panel norm
+    axes[1, 0].text(0.5, 0.5, "Peta\nResidual", ha="center", va="center",
+                    fontsize=12, transform=axes[1, 0].transAxes)
+    for ax, (label, _, resid, _, _, mx) in zip(axes[1, 1:], results):
         im = ax.imshow(resid, cmap="inferno")
-        ax.set_title(f"{label}\nPSNR {p:.1f} dB · SSIM {s:.3f}\nmaks Δ = {mx:.0f}",
-                     fontsize=10)
-        ax.axis("off")
+        ax.set_title(f"maks Δ = {mx:.0f}", fontsize=10)
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
+    for ax in axes.ravel():
+        ax.axis("off")
+
     fig.suptitle(
-        f"Peta Residual per Substrat (payload {PAYLOAD} bit, {SIZE}x{SIZE})  —  "
-        f"warna dinormalisasi per-panel; bandingkan angka 'maks Δ', bukan warna",
+        f"Gambar Ber-watermark & Residual per Substrat (payload {PAYLOAD} bit, {SIZE}x{SIZE})  —  "
+        f"warna residual dinormalisasi per-panel; bandingkan angka 'maks Δ', bukan warna",
         fontsize=12,
     )
     fig.tight_layout()
@@ -64,7 +68,7 @@ def main(path):
     out = f"results/residuals_compare_{Path(path).stem}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"Disimpan: {out}")
-    for label, _, p, s, mx in results:
+    for label, _, _, p, s, mx in results:
         print(f"  {label:14} PSNR={p:5.1f} dB  SSIM={s:.3f}  maks Δ={mx:.0f}")
 
 
