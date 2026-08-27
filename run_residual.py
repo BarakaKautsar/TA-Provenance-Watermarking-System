@@ -27,6 +27,7 @@ def build_all():
         ("PixelSeal",   PixelSealSubstrate(n_bits=PAYLOAD, repo_path=PIXELSEAL_REPO)),
     ]
 
+
 def main(path):
     img = np.array(ImageOps.fit(Image.open(path).convert("RGB"), (SIZE, SIZE)))
     bits = np.random.default_rng(0).integers(0, 2, PAYLOAD).astype(np.uint8)
@@ -38,44 +39,41 @@ def main(path):
         results.append((label, wm, resid, psnr(img, wm), ssim(img, wm), float(resid.max())))
 
     n = len(results)
-    fig, axes = plt.subplots(2, n + 1, figsize=(4 * (n + 1), 8.6))
+    vmax = float(np.percentile(np.concatenate([r[2].ravel() for r in results]), 99))
 
-    axes[0, 0].imshow(img)
-    axes[0, 0].set_title("Gambar Asli", fontsize=11)
-    for ax, (label, wm, _, p, s, _) in zip(axes[0, 1:], results):
-        ax.imshow(wm)
+    fig = plt.figure(figsize=(4 * (n + 1) + 0.8, 8.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, n + 2, width_ratios=[1] * (n + 1) + [0.06])
+
+    ax = fig.add_subplot(gs[0, 0]); ax.imshow(img)
+    ax.set_title("Gambar Asli", fontsize=11); ax.axis("off")
+    for j, (label, wm, _, p, s, _) in enumerate(results, start=1):
+        ax = fig.add_subplot(gs[0, j]); ax.imshow(wm)
         ax.set_title(f"{label}\nPSNR {p:.1f} dB · SSIM {s:.3f}", fontsize=10)
-
-   # shared color scale
-    all_resid = np.concatenate([r[2].ravel() for r in results])
-    vmax = float(np.percentile(all_resid, 99))   # robust cap; see note below
-
-    axes[1, 0].text(0.5, 0.5, "Peta\nResidual", ha="center", va="center",
-                    fontsize=12, transform=axes[1, 0].transAxes)
-    for ax, (label, _, resid, _, _, mx) in zip(axes[1, 1:], results):
-        im = ax.imshow(resid, cmap="inferno", vmin=0, vmax=vmax)
-        ax.set_title(f"maks Δ = {mx:.0f}", fontsize=10)
-    fig.colorbar(im, ax=axes[1, 1:].tolist(), fraction=0.046, pad=0.04,
-                 label="Selisih intensitas (skala bersama)")
-
-    for ax in axes.ravel():
         ax.axis("off")
 
-    fig.suptitle(
-        f"Gambar Ber-watermark & Residual per Substrat (payload {PAYLOAD} bit, {SIZE}x{SIZE})  —  "
-        f"warna residual dinormalisasi per-panel; bandingkan angka 'maks Δ', bukan warna",
-        fontsize=12,
-    )
-    fig.tight_layout()
+    axl = fig.add_subplot(gs[1, 0]); axl.axis("off")
+    axl.text(0.5, 0.5, "Peta\nResidual", ha="center", va="center",
+             fontsize=12, transform=axl.transAxes)
+    im = None
+    for j, (label, _, resid, _, _, mx) in enumerate(results, start=1):
+        ax = fig.add_subplot(gs[1, j])
+        im = ax.imshow(resid, cmap="inferno", vmin=0, vmax=vmax)
+        ax.set_title(f"maks Δ = {mx:.0f}", fontsize=10); ax.axis("off")
+
+    cax = fig.add_subplot(gs[1, n + 1])
+    fig.colorbar(im, cax=cax).set_label("Selisih intensitas (skala bersama)")
+
+    fig.suptitle(f"Gambar Ber-watermark & Peta Residual per Substrat "
+                 f"(payload {PAYLOAD} bit, {SIZE}x{SIZE})", fontsize=13)
+
     Path("results").mkdir(exist_ok=True)
     out = f"results/residuals_compare_{Path(path).stem}.png"
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=130)
     print(f"Disimpan: {out}")
     for label, _, _, p, s, mx in results:
         print(f"  {label:14} PSNR={p:5.1f} dB  SSIM={s:.3f}  maks Δ={mx:.0f}")
 
 
 if __name__ == "__main__":
-    # usage: python compare_residuals.py [path]   (default: first cached DiffusionDB cover)
     path = sys.argv[1] if len(sys.argv) > 1 else "data/diffusiondb/ddb_000.png"
     main(path)
