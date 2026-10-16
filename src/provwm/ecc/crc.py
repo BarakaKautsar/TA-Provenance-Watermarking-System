@@ -1,6 +1,7 @@
 import numpy as np
 
-CRC16_5G = (16, 12, 5, 0)          # exponents of the generator polynomial
+CRC16_5G = (16, 12, 5, 0)          # gCRC16, exponents of the generator polynomial
+CRC24C_5G = (24, 23, 21, 20, 17, 15, 13, 12, 8, 4, 2, 1, 0)   # gCRC24C, used with polar in 5G
 
 
 def _generator(exponents) -> np.ndarray:
