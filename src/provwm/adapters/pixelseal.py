@@ -30,7 +30,8 @@ class PixelSealSubstrate(Substrate):
 
     def __init__(self, card: str = "pixelseal", n_bits: int = NBITS,
                  device: str | None = None, repo_path: str | None = None,
-                 ckpt_path: str | None = None):
+                 ckpt_path: str | None = None,
+                 scaling_w: float | None = None):
         if n_bits > self.NBITS:
             raise ValueError(
                 f"n_bits={n_bits} exceeds PixelSeal's fixed {self.NBITS}-bit "
@@ -68,6 +69,10 @@ class PixelSealSubstrate(Substrate):
                     except OSError:
                         shutil.copyfile(ckpt_path, cached)
             self.model = videoseal.load(card).to(self.device).eval()
+        
+        if scaling_w is not None:
+            self.model.blender.scaling_w = float(scaling_w)
+        self.scaling_w = float(self.model.blender.scaling_w)
 
     def encode(self, image: np.ndarray, bits: np.ndarray) -> np.ndarray:
         bits = np.asarray(bits, dtype=np.uint8).ravel()
@@ -106,3 +111,9 @@ class PixelSealSubstrate(Substrate):
         bits = rng.integers(0, 2, size=self.n_bits, dtype=np.uint8)
         recovered = self.decode(self.encode(image, bits))
         return float((recovered == bits).mean())
+    
+    def decode_soft(self, image: np.ndarray) -> np.ndarray:
+        x = self._to_tensor(image)
+        with torch.no_grad():
+            preds = self.model.detect(x, is_video=False)["preds"]
+        return preds[0, 1:].cpu().numpy()[: self.n_bits]

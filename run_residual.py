@@ -63,7 +63,7 @@ def main(path):
     cax = fig.add_subplot(gs[1, n + 1])
     fig.colorbar(im, cax=cax).set_label("Selisih intensitas (skala bersama)")
 
-    fig.suptitle(f"Gambar Ber-watermark & Peta Residual per Substrat "
+    fig.suptitle(f"Gambar Ber-watermark & Peta Residual per Metode Watermarking"
                  f"(payload {PAYLOAD} bit, {SIZE}x{SIZE})", fontsize=13)
 
     Path("results").mkdir(exist_ok=True)
