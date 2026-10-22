@@ -8,17 +8,59 @@ BITS_PER_KEYWORD = 14
 KEYWORDS_BITS = KEYWORD_SLOTS * BITS_PER_KEYWORD
 
 SENTINEL = 0
-_MAX_INDEX = (1 << BITS_PER_KEYWORD) - 1          # 16383
+_MAX_INDEX = (1 << BITS_PER_KEYWORD) - 1
 _MAX_WORDS = _MAX_INDEX
 
 # Codebook: the artist-filtered frequency table, rank-ordered (rank 0 = most frequent). Lives with the other data artifacts at data/.
 _CODEBOOK_PATH = Path(__file__).resolve().parents[3] / "data" / "diffusiondb_wordfreq_filtered.parquet"
+_MODEL_NAME = "all-MiniLM-L6-v2"
+_EMB_PATH = _CODEBOOK_PATH.with_name("codebook_emb_minilm.npz")
+
+
+def build_word_embeddings(path: Path = _EMB_PATH) -> None:
+    from keybert import KeyBERT
+    model = KeyBERT(model=_MODEL_NAME)
+    emb = np.asarray(model.model.embed(_WORDS), dtype=np.float32)
+    np.savez(path, emb=emb, words=np.array(_WORDS), model=np.array(_MODEL_NAME))
+    print(f"saved {emb.shape} to {path}")
+
+
+def _load_word_embeddings():
+    if not _EMB_PATH.exists():
+        return None
+    z = np.load(_EMB_PATH, allow_pickle=False)
+    if str(z["model"]) != _MODEL_NAME or z["words"].tolist() != _WORDS:
+        raise RuntimeError(
+            f"{_EMB_PATH.name} does not match the current codebook/model; "
+            f"rebuild it with keywords.build_word_embeddings()")
+    return z["emb"]
+
+
+def _get_extractor():
+    global _kw_model, _vectorizer, _word_emb
+    if _kw_model is None:
+        from keybert import KeyBERT
+        from sklearn.feature_extraction.text import CountVectorizer
+        _kw_model = KeyBERT(model=_MODEL_NAME)
+        _vectorizer = CountVectorizer(vocabulary=_WORDS, stop_words="english")
+        assert list(_vectorizer.get_feature_names_out()) == _WORDS
+        _word_emb = _load_word_embeddings()
+        if _word_emb is None:
+            import warnings
+            warnings.warn("no cached codebook embeddings; computing them now "
+                          "(run keywords.build_word_embeddings() to cache)")
+            _word_emb = _kw_model.model.embed(_WORDS)
+    return _kw_model, _vectorizer, _word_emb
+
+
+def warmup() -> None:
+    _get_extractor()
 
 def _load_codebook(path: Path):
     if not path.exists():
         raise FileNotFoundError(f"codebook not found: {path}")
     df = pd.read_parquet(path, columns=["word"])
-    words = df["word"].tolist()[:_MAX_WORDS]        # top 16,383 by rank
+    words = df["word"].tolist()[:_MAX_WORDS]
     word_to_index = {w: r + 1 for r, w in enumerate(words)}
     index_to_word = {r + 1: w for r, w in enumerate(words)}
     return words, word_to_index, index_to_word
@@ -28,18 +70,6 @@ _WORDS, _WORD_TO_INDEX, _INDEX_TO_WORD = _load_codebook(_CODEBOOK_PATH)
 _kw_model = None
 _vectorizer = None
 _word_emb = None
-
-
-def _get_extractor():
-    global _kw_model, _vectorizer, _word_emb
-    if _kw_model is None:
-        from keybert import KeyBERT
-        from sklearn.feature_extraction.text import CountVectorizer
-        _kw_model = KeyBERT(model="all-MiniLM-L6-v2")
-        _vectorizer = CountVectorizer(vocabulary=_WORDS, stop_words="english")
-        assert list(_vectorizer.get_feature_names_out()) == _WORDS
-        _word_emb = _kw_model.model.embed(_WORDS)
-    return _kw_model, _vectorizer, _word_emb
 
 
 def extract_keywords(prompt: str) -> list[str]:

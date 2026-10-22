@@ -36,7 +36,6 @@ class ExtractResult:
     record: ProvenanceRecord | None
 
 
-# --- human inputs <-> integer fields --------------------------------------------
 def build_fields(prompt: str, creator_id: str | None, provider: str, variant: str,
                  created_at: datetime | None = None,
                  keyword_list: list[str] | None = None) -> EmbedInfo:
