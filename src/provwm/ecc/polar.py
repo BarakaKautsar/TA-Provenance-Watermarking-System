@@ -21,7 +21,7 @@ def pw_reliability(N: int, beta: float = 2 ** 0.25) -> np.ndarray:
 
 class PolarCode:
     def __init__(self, k_payload: int, N: int = 256, list_size: int = 8,
-                 crc_poly=_crc.CRC16_5G):
+                 crc_poly=_crc.CRC24C_5G):
         self.k, self.N, self.L = int(k_payload), N, list_size
         self.crc_poly = crc_poly
         self.k_info = self.k + max(crc_poly)            # payload + CRC bits

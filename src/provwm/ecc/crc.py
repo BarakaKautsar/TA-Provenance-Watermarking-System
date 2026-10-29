@@ -12,7 +12,7 @@ def _generator(exponents) -> np.ndarray:
     return g
 
 
-def crc_bits(bits: np.ndarray, poly=CRC16_5G) -> np.ndarray:
+def crc_bits(bits: np.ndarray, poly=CRC24C_5G) -> np.ndarray:
     """Remainder of bits(x) * x^deg divided by the generator polynomial."""
     g = _generator(poly)
     deg = len(g) - 1
@@ -23,10 +23,10 @@ def crc_bits(bits: np.ndarray, poly=CRC16_5G) -> np.ndarray:
     return reg[-deg:]
 
 
-def attach(payload: np.ndarray, poly=CRC16_5G) -> np.ndarray:
+def attach(payload: np.ndarray, poly=CRC24C_5G) -> np.ndarray:
     return np.concatenate([np.asarray(payload, np.uint8), crc_bits(payload, poly)])
 
 
-def check(block: np.ndarray, poly=CRC16_5G) -> bool:
+def check(block: np.ndarray, poly=CRC24C_5G) -> bool:
     deg = max(poly)
     return bool(np.array_equal(crc_bits(block[:-deg], poly), block[-deg:]))

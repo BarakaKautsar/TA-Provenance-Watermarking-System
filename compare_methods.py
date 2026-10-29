@@ -75,11 +75,11 @@ def main(selected=None):
     fig.supxlabel("Kekuatan Serangan (relatif, 0–1)")
     fig.supylabel("Akurasi Bit (%)")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=len(present),
-               bbox_to_anchor=(0.5, -0.02), frameon=False)
+    fig.legend(handles, labels, loc="upper center", ncol=len(present),
+               bbox_to_anchor=(0.5, 0.955), frameon=False)
     fig.suptitle(f"Perbandingan Robustness Antar-Metode Watermarking (payload {PAYLOAD} bit)",
-                 fontsize=13)
-    fig.tight_layout(rect=[0, 0.03, 1, 0.97])
+                 fontsize=13, y=0.995)
+    fig.tight_layout(rect=[0, 0, 1, 0.92])
     out = "results/comparison_robustness.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
 

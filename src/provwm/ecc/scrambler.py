@@ -5,7 +5,7 @@ SEED = b"provwm-scrambler-v1"
 
 
 def pattern(seed: bytes = SEED, n_bits: int = 256) -> np.ndarray:
-    digest = hashlib.sha256(seed).digest()                      # 32 bytes = 256 bits
+    digest = hashlib.sha256(seed).digest()
     bits = np.unpackbits(np.frombuffer(digest, dtype=np.uint8))
     assert n_bits <= bits.size, "SHA-256 gives at most 256 bits"
     return bits[:n_bits]
