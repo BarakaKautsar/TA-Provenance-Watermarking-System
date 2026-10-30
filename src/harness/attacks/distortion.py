@@ -2,6 +2,10 @@ import io
 import numpy as np
 from PIL import Image, ImageFilter, ImageEnhance
 
+ATTACK_LABELS = {"rotation": "Rotasi", "resizedcrop": "Resized crop", "erasing": "Penghapusan area",
+            "brightness": "Kecerahan", "contrast": "Kontras", "blurring": "Gaussian blur",
+            "noise": "Gaussian noise", "compression": "Kompresi JPEG", "geo": "Kombinasi geometrik", "photo": "Kombinasi fotometrik", "deg": "Kombinasi degradasi", "all": "Kombinasi seluruh distorsi"}
+
 STRENGTH_RANGES = {
     "rotation":    (0, 45),      # degrees
     "resizedcrop": (1, 0.5),     # area scale kept
@@ -75,5 +79,24 @@ def make_attack(distortion_type, strength, seed=0):
             raise ValueError(distortion_type)
 
         return np.array(out.convert("RGB"))
+
+    return attack
+
+COMBINED = {
+    "geo":   ["rotation", "resizedcrop", "erasing"],
+    "photo": ["brightness", "contrast"],
+    "deg":   ["blurring", "noise", "compression"],
+    "all":   list(STRENGTH_RANGES),
+}
+
+
+def make_combined_attack(group, strength, seed=0):
+    """WAVES DistCom: every component at the same relative strength, applied in list order."""
+    steps = [make_attack(atk, strength, seed=seed + j) for j, atk in enumerate(COMBINED[group])]
+
+    def attack(img):
+        for step in steps:
+            img = step(img)
+        return img
 
     return attack

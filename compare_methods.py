@@ -17,6 +17,9 @@ SUBSTRATES = [
     ("pixelseal",  "PixelSeal",   "#55A868"),
 ]
 Y_FLOOR = 40
+LABEL = {"rotation": "Rotasi", "resizedcrop": "Resized crop", "erasing": "Penghapusan area",
+            "brightness": "Kecerahan", "contrast": "Kontras", "blurring": "Gaussian blur",
+            "noise": "Gaussian noise", "compression": "Kompresi JPEG"}
 
 
 def load_results(subs):
@@ -65,7 +68,7 @@ def main(selected=None):
                     label=label, markersize=4, linewidth=1.8)
         ax.axhline(50, ls=":", color="black", lw=0.8)
         jenis = "geometrik" if atk in GEOMETRIC else "fotometrik"
-        ax.set_title(f"{atk} ({jenis})", fontsize=10)
+        ax.set_title(f"{LABEL[atk]} ({jenis})", fontsize=10)
         ax.set_ylim(Y_FLOOR, 102)
         ax.grid(True, alpha=0.3)
 
@@ -77,8 +80,8 @@ def main(selected=None):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=len(present),
                bbox_to_anchor=(0.5, 0.955), frameon=False)
-    fig.suptitle(f"Perbandingan Robustness Antar-Metode Watermarking (payload {PAYLOAD} bit)",
-                 fontsize=13, y=0.995)
+    # fig.suptitle(f"Perbandingan Robustness Antar-Metode Watermarking (payload {PAYLOAD} bit)",
+    #              fontsize=13, y=0.995)
     fig.tight_layout(rect=[0, 0, 1, 0.92])
     out = "results/comparison_robustness.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
