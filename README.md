@@ -31,6 +31,12 @@ PixelSeal dijalankan melalui repositori [videoseal](https://github.com/facebookr
 git clone https://github.com/facebookresearch/videoseal.git ~/Documents/videoseal
 export VIDEOSEAL_DIR=~/Documents/videoseal
 ```
+ 
+Unduh *checkpoint* PixelSeal sesuai petunjuk pada repositori videoseal, lalu simpan di folder `ckpts` dengan nama berikut:
+ 
+```
+~/Documents/videoseal/ckpts/pixelseal_checkpoint.pth
+```
 
 ## Penggunaan
 
